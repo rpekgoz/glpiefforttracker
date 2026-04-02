@@ -36,7 +36,7 @@ function plugin_version_efforttracker() {
     return [
         'name'           => 'Ultron ITSM Effort Tracker',
         'version'        => PLUGIN_EFFORTTRACKER_VERSION,
-        'author'         => 'Ultron Bilişim',
+        'author'         => 'Raşit PEKGÖZ',
         'license'        => 'GPLv3',
         'homepage'       => '',
         'requirements'   => [
