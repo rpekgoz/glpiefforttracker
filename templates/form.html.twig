@@ -1,0 +1,121 @@
+<div class="efforttracker-container" style="background-color: #d9edf7; border: 1px solid #bce8f1; border-radius: 4px; padding: 20px; margin-top: 20px; color: #31708f;">
+    
+    <div style="font-size: 14px; font-weight: bold; border-bottom: 1px dashed #bce8f1; padding-bottom: 10px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+        <i class="fas fa-clock"></i> EFOR GİRİŞİ (ZORUNLU)
+    </div>
+
+    <div style="max-width: 800px; margin: 0 auto;">
+        <!-- Hidden field for ticket ID -->
+        <input type="hidden" name="plugin_efforttracker_ticket_id" value="{{ ticket_id }}">
+
+        <!-- Main Row 1 -->
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+            <label style="font-weight: bold; flex: 1; min-width: 220px;">Efor Harcayan Kişi Sayısı:</label>
+            <select name="plugin_efforttracker_user_count" class="form-select" style="flex: 2; min-width: 200px; padding: 6px;" onchange="window.updateEfforttrackerExtraUsers(this)">
+                <option value="0">Kendim</option>
+                <option value="1">Kendim + 1 Kişi</option>
+                <option value="2">Kendim + 2 Kişi</option>
+                <option value="3">Kendim + 3 Kişi</option>
+                <option value="4">Kendim + 4 Kişi</option>
+                <option value="5">Kendim + 5 Kişi</option>
+            </select>
+        </div>
+
+        <!-- Main Row 2 -->
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+            <label style="font-weight: bold; flex: 1; min-width: 220px;">Benim Harcadığım Süre: <span style="color:red">*</span></label>
+            <div style="display: flex; flex: 2; gap: 5px; min-width: 200px;">
+                <input type="number" name="plugin_efforttracker_my_hours" min="0" step="1" placeholder="Saat" class="form-control" style="width: 80px;" required>
+                <select name="plugin_efforttracker_my_minutes" class="form-select" style="width: 80px;" required>
+                    <option value="0">00</option>
+                    <option value="15">15</option>
+                    <option value="30">30</option>
+                    <option value="45">45</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Container for Extra Users -->
+        <div class="extra-users-container" style="margin-top: 15px; padding: 15px; background-color: #c4e3f3; border-radius: 4px; display: none;"></div>
+
+        <!-- Template for Extra Users -->
+        <template class="extra-user-template">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 10px; gap: 10px; border-bottom: 1px dashed #99cbe6; padding-bottom: 10px;">
+                <strong style="flex: 1; min-width: 100px; font-size: 13px;">Ek Kişi {i}: </strong>
+                <select name="plugin_efforttracker_extra_user_{i}" class="form-select" style="flex: 3; min-width: 180px; padding: 6px;" required>
+                    <option value="">-- Kullanıcı Seçin --</option>
+                    {% for id, name in users %}
+                    <option value="{{ id }}">{{ name|escape("html") }}</option>
+                    {% endfor %}
+                </select>
+                <div style="display: flex; gap: 5px; flex: 2; min-width: 120px;">
+                    <input type="number" name="plugin_efforttracker_extra_hours_{i}" min="0" step="1" placeholder="Saat" class="form-control" style="width: 80px; padding: 6px;" required>
+                    <select name="plugin_efforttracker_extra_minutes_{i}" class="form-select" style="width: 80px; padding: 6px;" required>
+                        <option value="0">00</option>
+                        <option value="15">15</option>
+                        <option value="30">30</option>
+                        <option value="45">45</option>
+                    </select>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+    if (typeof window.updateEfforttrackerExtraUsers !== 'function') {
+        window.updateEfforttrackerExtraUsers = function(selectTag) {
+            var container = selectTag.closest('.efforttracker-container').querySelector('.extra-users-container');
+            var tpl = selectTag.closest('.efforttracker-container').querySelector('.extra-user-template').innerHTML;
+            var count = parseInt(selectTag.value) || 0;
+            
+            container.innerHTML = '';
+            if (count > 0) {
+                container.style.display = 'block';
+                for (var i = 1; i <= count; i++) {
+                    container.innerHTML += tpl.replace(/\{i\}/g, i);
+                }
+            } else {
+                container.style.display = 'none';
+            }
+        };
+    }
+
+    // Front-end Validation: Prevent submit if Hours and Minutes are both 0!
+    // Using Event Delegation to support dynamically loaded AJAX forms without duplicate listeners
+    if (!window.effortTrackerDelegatedInit) {
+        window.effortTrackerDelegatedInit = true;
+        document.addEventListener('submit', function(e) {
+            var form = e.target;
+            var myHoursInput = form.querySelector('input[name="plugin_efforttracker_my_hours"]');
+            
+            // Only validate if this actually is our effort form submission
+            if (!myHoursInput) return;
+            
+            var myHours = parseInt(myHoursInput.value) || 0;
+            var myMins = parseInt(form.querySelector('select[name="plugin_efforttracker_my_minutes"]').value) || 0;
+            
+            if (myHours === 0 && myMins === 0) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert("EFOR GİRİŞİ ZORUNLUDUR!\n\nLütfen 'Benim Harcadığım Süre' (Saat/Dakika) kısmını 0'dan büyük giriniz.");
+                return false;
+            }
+            
+            var userCountSelect = form.querySelector('select[name="plugin_efforttracker_user_count"]');
+            var extraCount = userCountSelect ? (parseInt(userCountSelect.value) || 0) : 0;
+            
+            for (var i = 1; i <= extraCount; i++) {
+                var exHours = parseInt(form.querySelector('input[name="plugin_efforttracker_extra_hours_' + i + '"]').value) || 0;
+                var exMins = parseInt(form.querySelector('select[name="plugin_efforttracker_extra_minutes_' + i + '"]').value) || 0;
+                
+                if (exHours === 0 && exMins === 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert("EFOR GİRİŞİ ZORUNLUDUR!\n\nEk Kişi " + i + " için Harcanan Eforu (Saat veya Dakika) sıfırdan büyük belirtmelisiniz.");
+                    return false;
+                }
+            }
+        });
+    }
+</script>

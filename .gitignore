@@ -1,0 +1,10 @@
+.DS_Store
+__MACOSX/
+*.zip
+*.tar.gz
+vendor/
+composer.lock
+.env
+.idea/
+.vscode/
+/tmp/
