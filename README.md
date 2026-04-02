@@ -1,7 +1,5 @@
 # Ultron ITSM Effort Tracker 🚀
 
-![Banner](mockups/banner.png)
-
 **Ultron ITSM Effort Tracker**, GLPI platformu için geliştirilmiş, teknik ekiplerin harcadığı eforu detaylı, kümülatif ve zorunlu bir şekilde takip etmenizi sağlayan profesyonel bir eklentidir.
 
 ## 🌟 Öne Çıkan Özellikler
@@ -11,10 +9,6 @@
 - **✏️ Satır İçi Düzenleme (Inline Edit):** Bilet içerisindeki efor kayıtlarını sayfadan ayrılmadan, anında ve kolayca düzeltebilme imkanı.
 - **📄 Profesyonel PDF & Excel Çıktıları:** Kurumsal kimliğe uygun, detaylı ve kümülatif PDF ve XLSX (Excel) raporları.
 - **👥 Çoklu Teknisyen Desteği:** Bir işe birden fazla kişinin dahil olduğu durumlarda "Kendim + X Kişi" şeklinde hızlı efor girişi.
-
-## 📸 Ekran Görüntüleri
-
-![Dashboard Mockup](mockups/report_dashboard.png)
 
 ## 🛠 Kurulum
 
