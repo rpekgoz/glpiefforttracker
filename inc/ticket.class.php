@@ -141,8 +141,20 @@ class PluginEfforttrackerTicket extends CommonGLPI {
 
                 // --- Actions Cell ---
                 echo '<td style="text-align:center;" class="effort-actions-cell">';
-                // Only creator or admin can edit
-                if ($row['users_id'] == Session::getLoginUserID() || Session::haveRight("config", UPDATE)) {
+                
+                $can_edit = ($row['users_id'] == Session::getLoginUserID());
+                if (!$can_edit) {
+                    if (Session::haveRight("config", UPDATE)) {
+                        $can_edit = true;
+                    } else {
+                        $p_id = $_SESSION['glpiactiveprofile']['id'] ?? 0;
+                        if ($p_id == 7 || $p_id == 6) { // Supervisor or Technician
+                            $can_edit = true;
+                        }
+                    }
+                }
+
+                if ($can_edit) {
                     echo '<a href="javascript:void(0);" class="effort-inline-edit" data-id="' . $row["id"] . '" title="Düzelt" style="color:#2c3e50;"><i class="fas fa-edit"></i></a>';
                 } else {
                     echo '&nbsp;';

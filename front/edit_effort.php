@@ -15,8 +15,20 @@ if (!$effort->getFromDB($effort_id)) {
     die("Hata: Kayıt bulunamadı");
 }
 
-// Security Check: Only the worker or a superadmin can edit
-if ($effort->fields['users_id'] != Session::getLoginUserID() && !Session::haveRight("config", UPDATE)) {
+// Security Check: Creator, Super-Admin, Supervisor (7), or Technician (6)
+$can_edit = ($effort->fields['users_id'] == Session::getLoginUserID());
+if (!$can_edit) {
+    if (Session::haveRight("config", UPDATE)) {
+        $can_edit = true;
+    } else {
+        $p_id = $_SESSION['glpiactiveprofile']['id'] ?? 0;
+        if ($p_id == 7 || $p_id == 6) {
+            $can_edit = true;
+        }
+    }
+}
+
+if (!$can_edit) {
     die("Hata: Bu kaydı düzenleme yetkiniz yok.");
 }
 
