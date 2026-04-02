@@ -263,7 +263,7 @@ class PluginEfforttrackerEntity extends CommonDBTM {
         $requester_map = [];
         if (!empty($ticket_ids_list)) {
             $req_iter = $DB->request([
-                'SELECT'    => ['tu.tickets_id', 'u2.name', 'u2.realname', 'u2.firstname'],
+                'SELECT'    => ['tu.tickets_id', 'tu.users_id', 'tu.alternative_email', 'u2.name', 'u2.realname', 'u2.firstname'],
                 'FROM'      => 'glpi_tickets_users AS tu',
                 'LEFT JOIN' => ['glpi_users AS u2' => ['ON' => ['u2' => 'id', 'tu' => 'users_id']]],
                 'WHERE'     => ['tu.tickets_id' => array_unique($ticket_ids_list), 'tu.type' => 1],
@@ -271,7 +271,11 @@ class PluginEfforttrackerEntity extends CommonDBTM {
             foreach ($req_iter as $r) {
                 $tid = $r['tickets_id'];
                 if (!isset($requester_map[$tid])) {
-                    $requester_map[$tid] = formatUserName(0, $r['name'], $r['realname'], $r['firstname']);
+                    $name = formatUserName(0, $r['name'], $r['realname'], $r['firstname']);
+                    if (empty(trim($name)) && !empty($r['alternative_email'])) {
+                        $name = $r['alternative_email'];
+                    }
+                    $requester_map[$tid] = $name ?: '-';
                 }
             }
         }
