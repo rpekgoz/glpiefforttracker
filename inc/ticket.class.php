@@ -117,8 +117,6 @@ class PluginEfforttrackerTicket extends CommonGLPI {
 
                 $current_hours = (int)$row['duration_hours'];
                 $current_mins  = round(($row['duration_hours'] - $current_hours) * 60);
-                // Round to nearest 15 for consistency
-                $current_mins = round($current_mins / 15) * 15;
                 if ($current_mins >= 60) { $current_hours++; $current_mins = 0; }
 
                 $dur_str = self::formatDuration((float)$row['duration_hours']);
@@ -196,6 +194,8 @@ class PluginEfforttrackerTicket extends CommonGLPI {
                                "<span>s</span>" +
                                "<select class=\"effort-m-in\" style=\"width:60px;\">" +
                                "<option value=\"0\" " + (m==0?"selected":"") + ">00</option>" +
+                               "<option value=\"1\" " + (m==1?"selected":"") + ">01</option>" +
+                               "<option value=\"5\" " + (m==5?"selected":"") + ">05</option>" +
                                "<option value=\"15\" " + (m==15?"selected":"") + ">15</option>" +
                                "<option value=\"30\" " + (m==30?"selected":"") + ">30</option>" +
                                "<option value=\"45\" " + (m==45?"selected":"") + ">45</option>" +
