@@ -195,17 +195,14 @@ class PluginEfforttrackerEntity extends CommonDBTM {
         $where = ['t.entities_id' => $active_entity_ids];
 
         if ($period == 'month') {
-            $where['e.date_creation'] = ['>=', date('Y-m-01 00:00:00')];
+            $where[] = ['e.date_creation' => ['>=', date('Y-m-01 00:00:00')]];
+            $where[] = ['e.date_creation' => ['<=', date('Y-m-t 23:59:59')]];
         } elseif ($period == 'prev_month') {
-            $where['e.date_creation'] = [
-                '>=' => date('Y-m-01 00:00:00', strtotime('first day of last month')),
-                '<=' => date('Y-m-t 23:59:59', strtotime('last day of last month'))
-            ];
+            $where[] = ['e.date_creation' => ['>=', date('Y-m-01 00:00:00', strtotime('first day of last month'))]];
+            $where[] = ['e.date_creation' => ['<=', date('Y-m-t 23:59:59', strtotime('last day of last month'))]];
         } elseif ($period == 'custom') {
-            $where['e.date_creation'] = [
-                '>=' => $date_start . ' 00:00:00',
-                '<=' => $date_end . ' 23:59:59'
-            ];
+            $where[] = ['e.date_creation' => ['>=', $date_start . ' 00:00:00']];
+            $where[] = ['e.date_creation' => ['<=', $date_end . ' 23:59:59']];
         }
 
         if ($filter_user_id > 0) $where['e.users_id'] = $filter_user_id;
